@@ -23,6 +23,7 @@
 
 #include "config.h"
 
+#include <glob.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -196,6 +197,9 @@ init_globals (void)
       const char *libdir;
       char *typelib_dir;
       const gchar *type_lib_path_env;
+#ifdef GI_TYPELIB_DIRS
+      glob_t package_dirs;
+#endif
 
       /* This variable is intended to take precedence over both:
        *   - the default search path;
@@ -227,6 +231,17 @@ init_globals (void)
       typelib_dir = g_build_filename (libdir, "girepository-1.0", NULL);
 
       typelib_search_path = g_slist_prepend (typelib_search_path, typelib_dir);
+
+#ifdef GI_TYPELIB_DIRS
+      /* Then the build's list, in which an element can have `*` for a
+       * component: the directory of every package. */
+      if (glob (GI_TYPELIB_DIRS, GLOB_PATHS | GLOB_ONLYDIR, NULL, &package_dirs) == 0)
+        {
+          for (size_t i = 0; i < package_dirs.gl_pathc; i++)
+            typelib_search_path = g_slist_prepend (typelib_search_path, g_strdup (package_dirs.gl_pathv[i]));
+          globfree (&package_dirs);
+        }
+#endif
 
       typelib_search_path = g_slist_reverse (typelib_search_path);
     }

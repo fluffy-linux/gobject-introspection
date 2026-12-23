@@ -18,6 +18,7 @@
 # Boston, MA 02111-1307, USA.
 #
 
+import glob
 import re
 import os
 import subprocess
@@ -274,8 +275,8 @@ def get_system_data_dirs():
     '''
     xdg_data_dirs = [x for x in os.environ.get('XDG_DATA_DIRS', '').split(os.pathsep)]
     if not any(xdg_data_dirs) and os.name != 'nt':
-        xdg_data_dirs.append('/usr/local/share')
-        xdg_data_dirs.append('/usr/share')
+        # As Fluffy's GLib: every package's share.
+        xdg_data_dirs.extend(sorted(glob.glob('/sw/*/share')))
 
     return xdg_data_dirs
 
