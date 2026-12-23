@@ -82,7 +82,7 @@ class UnixCCompilerTest(unittest.TestCase):
         except ImportError as e:
             raise unittest.SkipTest(e)
 
-        with patch.object(distutils.ccompiler.CCompiler, 'spawn') as spawn:
+        with patch.object(distutils.ccompiler.CCompiler, 'call') as spawn:
             with Environ(environ):
                 cc = CCompiler(compiler_name=compiler_name)
                 # Avoid check if target is newer from source.
@@ -103,7 +103,7 @@ class UnixCCompilerTest(unittest.TestCase):
         except ImportError as e:
             raise unittest.SkipTest(e)
 
-        with patch.object(distutils.ccompiler.CCompiler, 'spawn') as spawn:
+        with patch.object(distutils.ccompiler.CCompiler, 'call') as spawn:
             with Environ(environ):
                 cc = CCompiler(compiler_name=compiler_name)
                 # Avoid check if target is newer from source.
